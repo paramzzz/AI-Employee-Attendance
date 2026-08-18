@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Employee Attendance</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>AI-Based Employee Attendance</h1>
+    <p>Workforce Analytics Dashboard</p>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card"><h3>Total Employees</h3><p id="total">0</p></div>
+      <div class="card"><h3>Present Today</h3><p id="present">0</p></div>
+      <div class="card"><h3>Attendance %</h3><p id="percentage">0%</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Add Employee</h2>
+      <form id="employeeForm">
+        <input id="name" placeholder="Employee name" required>
+        <input id="email" type="email" placeholder="Email" required>
+        <input id="department" placeholder="Department" required>
+        <button>Add Employee</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Record Attendance</h2>
+      <form id="attendanceForm">
+        <input id="employeeId" type="number" placeholder="Employee ID" required>
+        <select id="status">
+          <option>Present</option>
+          <option>Absent</option>
+          <option>Late</option>
+        </select>
+        <button>Record Attendance</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Employees</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th></tr></thead>
+        <tbody id="employees"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Attendance History</h2>
+      <table>
+        <thead><tr><th>Employee</th><th>Department</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="attendance"></tbody>
+      </table>
+    </section>
+
+    <section class="panel insight">
+      <h2>Workforce Analytics</h2>
+      <p id="insight">Loading analytics...</p>
+    </section>
+  </main>
+
+<script>
+async function loadDashboard() {
+  const analytics = await fetch('/api/analytics').then(r => r.json());
+  document.getElementById('total').textContent = analytics.total_employees;
+  document.getElementById('present').textContent = analytics.present_today;
+  document.getElementById('percentage').textContent = analytics.attendance_percentage + '%';
+  document.getElementById('insight').textContent = analytics.analytics_note;
+
+  const employees = await fetch('/api/employees').then(r => r.json());
+  document.getElementById('employees').innerHTML = employees.map(e =>
+    `<tr><td>${e.id}</td><td>${e.name}</td><td>${e.email}</td><td>${e.department}</td></tr>`
+  ).join('');
+
+  const attendance = await fetch('/api/attendance').then(r => r.json());
+  document.getElementById('attendance').innerHTML = attendance.map(a =>
+    `<tr><td>${a.name}</td><td>${a.department}</td><td>${a.attendance_date}</td><td>${a.status}</td></tr>`
+  ).join('');
+}
+
+document.getElementById('employeeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await fetch('/api/employees', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      name: name.value, email: email.value, department: department.value
+    })
+  });
+  e.target.reset();
+  loadDashboard();
+});
+
+document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await fetch('/api/attendance', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      employee_id: employeeId.value, status: status.value
+    })
+  });
+  e.target.reset();
+  loadDashboard();
+});
+
+loadDashboard();
+</script>
+</body>
+</html>

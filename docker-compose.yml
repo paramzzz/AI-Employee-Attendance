@@ -1,0 +1,36 @@
+services:
+  backend:
+    build: .
+    container_name: employee_attendance_backend
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_HOST: database
+      DATABASE_USER: attendance
+      DATABASE_PASSWORD: attendance123
+      DATABASE_NAME: attendance_db
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mysql:8.4
+    container_name: employee_attendance_database
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: attendance_db
+      MYSQL_USER: attendance
+      MYSQL_PASSWORD: attendance123
+    ports:
+      - "3307:3306"
+    volumes:
+      - database_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uattendance", "-pattendance123"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  database_data:

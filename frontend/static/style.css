@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #1f2937;
+}
+header {
+  background: #173b72;
+  color: white;
+  padding: 28px 8%;
+}
+header h1 { margin: 0 0 8px; }
+main { width: 84%; max-width: 1100px; margin: 28px auto; }
+.cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.card, .panel {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+.card p { font-size: 32px; font-weight: bold; margin: 10px 0 0; }
+form { display: flex; gap: 10px; flex-wrap: wrap; }
+input, select, button {
+  padding: 11px;
+  border: 1px solid #ccd5e1;
+  border-radius: 7px;
+}
+input, select { flex: 1; min-width: 180px; }
+button { background: #2563eb; color: white; border: none; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 11px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+.insight { border-left: 5px solid #2563eb; }
+@media(max-width:700px) { .cards { grid-template-columns: 1fr; } main { width: 94%; } }
