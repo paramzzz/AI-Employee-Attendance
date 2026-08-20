@@ -32,3 +32,4 @@ git commit -m "Add attendance management module"
 git checkout development
 git merge feature/attendance
 ```
+Feature branch update for attendance module.
